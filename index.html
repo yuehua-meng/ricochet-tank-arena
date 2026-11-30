@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f3ed">
+    <title>坦克大战 2 · AI 混战</title>
+    <link rel="icon" href="data:,">
+    <script type="module" crossorigin src="./assets/index-B2HXca4L.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cfp1ZZxC.css">
+  </head>
+  <body>
+    <main>
+      <header class="mast">
+        <div class="identity"><span class="emblem" aria-hidden="true">▰</span> 坦克竞技场</div>
+        <div class="sound-controls" role="group" aria-label="全局声音">
+          <button type="button" id="audio-toggle" aria-pressed="false">开启音效</button>
+          <button type="button" id="music-toggle" aria-pressed="false">BGM：关</button>
+          <input type="range" id="audio-volume" min="0" max="100" value="60" aria-label="总音量">
+          <output id="volume-value" for="audio-volume">60%</output>
+        </div>
+        <nav class="modes" aria-label="游戏模式"><button id="battle-mode" aria-pressed="true">AI 混战</button><button id="training-mode" aria-pressed="false">单人训练</button><button id="replay-mode" aria-pressed="false" aria-controls="replay-panel">战术回放</button></nav>
+      </header>
+      <section class="intro">
+        <div><div class="topic"><b></b><span id="topic">六车自由混战</span></div><h1>TANK TROUBLE <em>2</em></h1></div>
+        <div class="actions">
+          <button id="pause" type="button"><span data-icon="pause"></span><span id="pause-label">暂停</span></button>
+          <button id="restart" type="button"><span data-icon="restart"></span><span id="restart-label">重开赛事</span></button>
+        </div>
+      </section>
+      <div class="layout">
+        <section class="arena" aria-labelledby="arena-title">
+          <div class="panel-head"><h2><span data-icon="map"></span><span id="arena-title">第 01 / 100 回合</span></h2><span class="map-id">MAP <strong>#648</strong></span></div>
+          <div class="board-wrap">
+            <canvas id="board" width="720" height="400" tabindex="0" aria-label="坦克迷宫，用方向键移动，空格开火"></canvas>
+            <div class="overlay" id="overlay" hidden><div><h2 id="overlay-title"></h2><p id="overlay-note"></p><button id="overlay-action"></button></div></div>
+          </div>
+          <div class="telemetry">
+            <div><span><i data-icon="clock"></i><span id="time-label">回合用时</span></span><strong id="time">00:00</strong></div>
+            <div><span><i data-icon="shot"></i>已发射</span><strong id="shots">00</strong></div>
+            <div><span><i data-icon="bounce"></i>墙面反弹</span><strong id="bounces">00</strong></div>
+          </div>
+        </section>
+        <aside>
+          <section class="ranking" id="ranking">
+            <div class="panel-head"><h2>排行榜</h2><span id="alive-count" class="live-count"></span></div>
+            <table aria-label="赛事累计排行榜"><thead><tr><th scope="col">名次 / 坦克</th><th scope="col">击杀</th><th scope="col">积分</th></tr></thead><tbody id="rank-rows"></tbody></table>
+            <p class="score-rule">每回合最后存活得 1 分，同分按击杀排序。60 秒超时多人存活或全灭计平局。</p>
+          </section>
+          <section id="history" class="ranking" hidden>
+            <div class="panel-head"><h2>最近回合</h2></div><ol id="history-list"></ol>
+          </section>
+          <section class="player">
+            <div class="panel-head"><h2>玩家坦克</h2><span class="player-id">P1</span></div>
+            <div class="portrait">
+              <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+              <canvas id="portrait" width="500" height="194" aria-label="朱红色履带坦克"></canvas>
+            </div>
+            <div class="ammo"><span>在场弹丸</span><div id="ammo-bars" aria-hidden="true"></div><b id="ammo">0 / 5</b></div>
+          </section>
+          <section class="controls"><div class="panel-head"><h2><span data-icon="keyboard"></span>操作指南</h2></div>
+            <div class="binding"><span><kbd>W</kbd><kbd>S</kbd><small>/</small><kbd>↑</kbd><kbd>↓</kbd></span><span>前进 / 后退</span></div>
+            <div class="binding"><span><kbd>A</kbd><kbd>D</kbd><small>/</small><kbd>←</kbd><kbd>→</kbd></span><span>左转 / 右转</span></div>
+            <div class="binding"><kbd>SPACE</kbd><span>开火</span></div>
+            <p class="tip"><span data-icon="bounce"></span>小心自己的反弹弹！</p>
+          </section>
+        </aside>
+      </div>
+      <div class="touch" aria-label="触屏控制">
+        <button data-key="ArrowLeft" aria-label="左转">↶</button><button data-key="ArrowUp" aria-label="前进">↑</button>
+        <button data-key="ArrowDown" aria-label="后退">↓</button><button data-key="ArrowRight" aria-label="右转">↷</button><button data-key="Space">开火</button>
+      </div>
+      <section id="replay-panel" hidden aria-labelledby="replay-title">
+        <header class="replay-heading">
+          <div><p class="replay-source" id="replay-source"></p><h1 id="replay-title">战术回放</h1></div>
+          <p class="clip-meta">MAP <b>#648</b><span></span>60 FPS 记录</p>
+        </header>
+        <p id="replay-error" role="alert" hidden></p>
+        <div class="replay-layout" id="replay-content">
+          <section class="film">
+            <header class="film-head"><h2>反弹弹避让</h2><span id="play-status">决策定格</span></header>
+            <div class="scope">
+              <canvas id="replay-canvas" width="800" height="450" aria-label="黑金迷宫局部放大，显示预测弹道、候选走位和实战轨迹"></canvas>
+              <span class="scope-tag" id="scope-tag"></span>
+            </div>
+            <div class="transport">
+              <div class="play-row"><button type="button" id="clip-play">▶ 慢放实况</button><button type="button" id="clip-reset">回到定格</button>
+                <span class="play-time"><b id="clip-time">0.00</b> / <span id="clip-length"></span> s</span>
+              </div>
+              <input type="range" id="clip-seek" min="0" value="0" step="1" aria-label="回放进度，逐帧定位">
+              <div class="timeline-events"><button id="seek-bounce" type="button"></button><button id="seek-clear" type="button"></button></div>
+            </div>
+          </section>
+          <section class="analysis-panel">
+            <header><h2>决策分析</h2><span>0.90 s 预测</span></header>
+            <h3 id="subject-name"></h3>
+            <p id="decision-note"></p>
+            <div class="route-head"><b>候选走位</b><span id="route-count"></span></div>
+            <ol id="route-list"></ol>
+            <div class="path-legend"><span><i class="predicted-line"></i>预测弹道</span><span><i class="recorded-line"></i>实际轨迹</span></div>
+            <p id="replay-caption" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
