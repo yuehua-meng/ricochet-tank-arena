@@ -1,0 +1,35 @@
+.reviewing{background:#101210;color:#ece6d7}
+.reviewing .intro,.reviewing .layout,.reviewing .touch{display:none}
+.reviewing .mast{border-color:#4b493d}
+.reviewing .emblem{background:#e4c684;color:#27251c}.reviewing .emblem:after{background:#27251c}
+.reviewing .modes{border-color:#504e41}.reviewing .modes button{color:#c3c1b6}
+.reviewing .modes button[aria-pressed=true]{background:#e4c684;color:#211f18}
+#replay-panel{--gold:#e7c37d;--edge:#4d493b;--soft:#b8b6a7;--copper:#e29173;display:block}
+#replay-panel[hidden]{display:none}
+.replay-heading,.film-head,.analysis-panel header,.play-row,.route-head,.path-legend,.timeline-events,.clip-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.replay-heading{margin:28px 0 22px;align-items:flex-end}
+.replay-source,.clip-meta,.film-head>span,.analysis-panel header span,.scope-tag,.route-head>span,.play-time,.timeline-events button{font:12px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+.replay-source{color:var(--gold);margin:0 0 9px;letter-spacing:.06em}
+#replay-title{font:800 clamp(35px,4.1vw,59px)/1.1 Inter,"Microsoft YaHei",sans-serif;letter-spacing:-.035em;margin:0}
+.clip-meta{color:var(--soft);margin:0 0 4px}.clip-meta b{color:#e8e2d4}.clip-meta span{height:12px;border-left:1px solid var(--edge)}
+.replay-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,25%,330px);gap:16px;align-items:start}
+.film,.analysis-panel{background:#1b1d19;border:1px solid var(--edge);border-radius:5px;overflow:hidden}
+.film-head,.analysis-panel header{padding:14px 18px;border-bottom:1px solid var(--edge)}
+.film h2,.analysis-panel h2{font-size:15px;margin:0}.film-head>span{color:var(--gold)}
+.scope{position:relative;background:#141612}.scope canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.scope-tag{position:absolute;left:12px;top:12px;padding:3px 7px;background:#191a15e8;color:#e7d5ae;border-left:2px solid var(--gold);pointer-events:none}
+.transport{padding:14px 17px 12px;border-top:1px solid var(--edge)}
+.play-row{justify-content:flex-start;flex-wrap:wrap}.play-row button{font-size:13px;font-weight:650;padding:7px 12px;border:1px solid #666350;border-radius:3px;color:#eeeadd;background:transparent}
+#clip-play{background:var(--gold);border-color:var(--gold);color:#24251d;min-width:115px}
+.play-time{margin-left:auto;color:var(--soft)}.play-time b{color:#f4dfaf}
+#clip-seek{display:block;width:100%;margin:13px 0 5px;accent-color:var(--gold);cursor:pointer}
+.timeline-events button{background:transparent;color:var(--soft);border:0;padding:4px 0}.timeline-events button:hover{color:var(--gold)}
+.analysis-panel header span,.route-head>span{color:var(--soft)}.analysis-panel h3{font:700 23px var(--mono);margin:18px 17px 7px;color:var(--gold)}
+#decision-note,#replay-caption{font-size:13px;line-height:1.65;color:#cccbbc;margin:0 17px 18px}
+.route-head{margin:14px 17px 5px}.route-head b{font-size:13px}#route-list{padding:0;margin:0 17px;list-style:none}
+#route-list li{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid #393b31;font-size:13px}#route-list i{display:grid;place-items:center;width:19px;height:19px;border:1px solid currentColor;border-radius:50%;font:12px var(--mono)}
+#route-list small{margin-left:auto;color:var(--soft);font-size:11px}#route-list li:first-child small{color:var(--gold)}
+.path-legend{margin:14px 17px;justify-content:flex-start;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--soft)}.path-legend span{display:flex;align-items:center;gap:6px}.path-legend i{width:18px;border-top:2px dashed #ebe9dc}.path-legend .recorded-line{border-top:3px solid var(--gold)}
+#replay-caption{margin:0;padding:12px 17px;background:#262820;border-top:1px solid var(--edge);color:#e5d5b3;min-height:60px}
+@media(max-width:850px){.replay-layout{grid-template-columns:1fr}.replay-heading{margin:20px 0 16px}}
+@media(max-width:540px){.mast .modes button{padding:5px 6px;font-size:11px}.mast .identity{font-size:12px;gap:5px;letter-spacing:0}.clip-meta{font-size:10px}.replay-heading{gap:5px}.transport{padding:11px}.scope-tag{font-size:9px;left:5px;top:5px}.play-row{gap:5px}.play-row button{padding:6px 8px}.play-time{font-size:11px}}
