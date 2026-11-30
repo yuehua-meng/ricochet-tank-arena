@@ -43,3 +43,7 @@ npm run dev
 | 改配乐或反弹声 | [music.ts](src/music.ts) 写了 A 小调的八小节循环；[sound.ts](src/sound.ts) 合成开火、反弹、命中与结算音效。 |
 
 运行 `npm run build` 检查 TypeScript 并生成可静态托管的 `dist/`。项目源码采用 [MIT 许可证](LICENSE)。
+
+## 发布与同步
+
+向 GitHub 的 `main` 推送后，GitHub Actions 会构建游戏并发布到上方的试玩地址，同时将该提交（含源码与 README）推送到 Gitee 的 `main`。两项任务独立运行，可在 [Publish game 运行记录](https://github.com/yuehua-meng/ricochet-tank-arena/actions/workflows/publish.yml) 分别查看结果。Gitee 写入令牌由仓库的 Actions Secret `GITEE_SYNC_TOKEN` 提供。

@@ -1,0 +1,76 @@
+name: Publish game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build game
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build -- --base=./
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: dist
+
+  pages:
+    name: Deploy GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publish game
+        id: deploy
+        uses: actions/deploy-pages@v5.0.1
+
+  gitee:
+    name: Sync main to Gitee
+    if: github.repository == 'yuehua-meng/ricochet-tank-arena' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push source and README
+        env:
+          GITEE_SYNC_TOKEN: ${{ secrets.GITEE_SYNC_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          : "${GITEE_SYNC_TOKEN:?Set the GITEE_SYNC_TOKEN repository secret to enable the Gitee mirror}"
+          export GIT_ASKPASS="$RUNNER_TEMP/gitee-askpass"
+          trap 'rm -f "$GIT_ASKPASS"' EXIT
+          cat > "$GIT_ASKPASS" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            Username*) printf '%s\n' 'kongbaiblank' ;;
+            Password*) printf '%s\n' "$GITEE_SYNC_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          SH
+          chmod 700 "$GIT_ASKPASS"
+          git -c credential.helper= push https://gitee.com/kongbaiblank/ricochet-tank-arena.git HEAD:refs/heads/main
