@@ -25,13 +25,14 @@ export const walls: Box[] = segments.map(([x, y, x2, y2]) => ({
 
 export type Tank = { x: number; y: number; angle: number }
 export type Bullet = { x: number; y: number; vx: number; vy: number; life: number; armed: boolean; owner: number }
-export type ArenaEvent = { kind: 'fire' | 'bounce' | 'hit'; x: number; y: number; bullet: Bullet }
+export type ArenaEvent = { kind: 'fire' | 'bounce' | 'armor' | 'hit'; x: number; y: number; bullet: Bullet; target?: number }
 export type Impact = { x: number; y: number; life: number }
 export type Input = { drive: number; turn: number; fire: boolean }
-export type Fighter = Tank & { id: number; alive: boolean; cooldown: number; kills: number; shots: number }
-export function createGame(spawns: Tank[] = [{ x: 328, y: 217, angle: 1.14 }]) {
+export type Fighter = Tank & { id: number; alive: boolean; hp: number; lastHit: number; cooldown: number; kills: number; shots: number }
+export function createGame(spawns: Tank[] = [{ x: 328, y: 217, angle: 1.14 }], maxHp = 1) {
   return {
-    tanks: spawns.map((spawn, id): Fighter => ({ ...spawn, id, alive: true, cooldown: 0, kills: 0, shots: 0 })),
+    maxHp,
+    tanks: spawns.map((spawn, id): Fighter => ({ ...spawn, id, alive: true, hp: maxHp, lastHit: -1000, cooldown: 0, kills: 0, shots: 0 })),
     bullets: [] as Bullet[], impacts: [] as Impact[], events: [] as ArenaEvent[], shots: 0, bounces: 0, ticks: 0,
   }
 }
@@ -96,9 +97,11 @@ export function advanceBullet(bullet: Bullet, dt: number, game?: Game, onBounce?
         if (hit < first) { first = hit; victim = tank }
       }
       if (victim) {
-        game.events.push({ kind: 'hit', x: bullet.x + dx * fraction * first, y: bullet.y + dy * fraction * first, bullet })
-        victim.alive = false
-        if (victim.id !== bullet.owner) game.tanks[bullet.owner].kills++
+        victim.hp--
+        victim.lastHit = game.ticks
+        victim.alive = victim.hp > 0
+        game.events.push({ kind: victim.alive ? 'armor' : 'hit', target: victim.id, x: bullet.x + dx * fraction * first, y: bullet.y + dy * fraction * first, bullet })
+        if (!victim.alive && victim.id !== bullet.owner) game.tanks[bullet.owner].kills++
         bullet.life = 0
         return
       }
@@ -146,7 +149,7 @@ export function step(game: Game, inputs: Input[]) {
     const bullet = { x: tank.x + c * offset, y: tank.y + s * offset, vx: c * speed, vy: s * speed, life: 7, armed: false, owner: tank.id }
     game.bullets.push(bullet)
     game.events.push({ kind: 'fire', x: bullet.x, y: bullet.y, bullet })
-    tank.cooldown = 0.3
+    tank.cooldown = game.maxHp > 1 ? 0.52 : 0.3
     tank.shots++
     game.shots++
   }

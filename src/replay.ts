@@ -3,7 +3,7 @@ import { advanceBullet, STEP, type Bullet, type Game, type Input } from './simul
 
 // Bookmark in the deterministic tournament. Replay the same controllers and
 // physics into an isolated world, then keep only the selected 1.25 seconds.
-const bookmark = { round: 2, tick: 567, tank: 5, length: 75 }
+const bookmark = { round: 1, tick: 91, tank: 2, length: 75 }
 type Frame = ReturnType<typeof snapshot>
 function snapshot(world: Game, ids: Map<Bullet, number>) {
   return {

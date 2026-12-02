@@ -4,11 +4,11 @@
 
 连续三局完整对战录像（MP4）　[第 1 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-01.mp4) · [第 2 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-02.mp4) · [第 3 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-03.mp4)
 
-按胜者观看　[Astra 6.2 · 第 4 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-04.mp4) · [Opus 5.5 · 第 17 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-17.mp4) · [Gemini · 第 8 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-08.mp4)
+五格装甲混战 · 完整原速录像　[Astra 6.2 · 第 21 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/astra-arena.mp4) · [Opus 5.5 · 第 52 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/opus-arena.mp4) · [Gemini · 第 2 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/gemini-arena.mp4)
 
 **一发子弹撞墙折返，你会继续右转，还是沿墙直行？**
 
-第 2 回合进行到 9.45 秒，DouBao 的弹丸即将折返。Grok 比较了 8 种走位，放弃原定的右转，先直行避开来弹。下面这段黑金回放取自游戏实际对局：白色虚线是预测弹道，金色实线是坦克真正走过的路线。
+下面的动图来自早期赛制。第 2 回合进行到 9.45 秒，DouBao 的弹丸即将折返。Grok 比较了 8 种走位，放弃原定的右转，先直行避开来弹。白色虚线是预测弹道，金色实线是坦克真正走过的路线。
 
 ![黑金战术回放：Grok 从三条标注的路线中选择直行，避开撞墙折返的弹丸](docs/images/ricochet-replay.gif)
 
@@ -31,7 +31,7 @@ npm run dev
 | --- | --- |
 | **AI 混战** | 看六辆坦克在同一张迷宫里寻路、瞄准、躲弹。最后存活的坦克得 1 分，积分相同按击杀数排序。一场赛事共 100 回合。 |
 | **单人训练** | 用 **W / S** 前进、后退，**A / D** 左右转向，**空格**开火。方向键也能驾驶。试着对墙打一发再让开，自己的反弹弹也能击中自己。 |
-| **战术回放** | 点 **慢放实况**，以 0.25 倍速重看逃生过程。拖动时间轴可逐帧定位，点 **撞墙反弹** 可直接跳到片段的第 15 帧。 |
+| **战术回放** | 点 **慢放实况**，以 0.25 倍速看 Gemini 如何躲开 Astra 的反弹弹。拖动时间轴可逐帧定位，点 **撞墙反弹** 可直接跳到片段的第 21 帧。 |
 
 ![AI 混战实机截图：迷宫中的六辆彩色坦克，右侧为实时排行榜](docs/images/arena.png)
 

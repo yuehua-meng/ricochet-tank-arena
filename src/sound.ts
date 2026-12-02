@@ -2,7 +2,7 @@ import type { ArenaEvent } from './simulation'
 import { createMusicLoop } from './music'
 
 type Cue = ArenaEvent['kind'] | 'round'
-const duration = { fire: 0.14, bounce: 0.13, hit: 0.68, round: 0.49 }
+const duration = { fire: 0.14, bounce: 0.13, armor: 0.19, hit: 0.68, round: 0.49 }
 const tau = Math.PI * 2
 
 // Short, pre-rendered mono samples can be reused for simultaneous spatial voices.
@@ -23,6 +23,10 @@ export function synthesize(kind: Cue, rate: number) {
       case 'bounce':
         sample = 0.28 * Math.sin(tau * 1280 * t) * Math.exp(-36 * t)
           + 0.16 * Math.sin(tau * 2137 * t) * Math.exp(-56 * t)
+        break
+      case 'armor':
+        sample = (0.35 * Math.sin(tau * 385 * t) + 0.26 * Math.sin(tau * 614 * t)) * Math.exp(-24 * t)
+          + 0.34 * noise * Math.exp(-74 * t)
         break
       case 'hit': {
         const boom = Math.sin(tau * (45 * t + 2.8 * (1 - Math.exp(-28 * t))))

@@ -11,6 +11,7 @@ export const roster = [
 export const ROUND_LIMIT = 60
 export const MATCH_LENGTH = 100
 const DECISION_TICKS = 7
+const BATTLE_HP = 5
 export const SAMPLE_DT = 0.075
 export const SAMPLES = 12
 const idle = { drive: 0, turn: 0, fire: false }
@@ -92,9 +93,14 @@ function decide(game: Game, tank: Fighter, tracks: Tracks, observe?: DecisionObs
   const error = Math.atan2(aim.y - tank.y, aim.x - tank.x) - tank.angle
   const delta = Math.atan2(Math.sin(error), Math.cos(error))
   const range = distance(tank, aim)
+  const underFire = visible && game.ticks - tank.lastHit < 62
+  const backingOff = visible && (range < 58 || (underFire && range < 175))
+  const flank = visible && tank.cooldown > 0.18 && range < 175
+    ? ((tank.id + tank.shots) % 2 ? 0.45 : -0.45) : 0
+  const closingIn = Math.abs(delta) < 0.8 && (!visible || range > 90 || flank !== 0)
   const normal = {
-    drive: Math.abs(delta) < 0.7 && (!visible || range > 95) ? 1 : 0,
-    turn: Math.max(-1, Math.min(1, delta / (DECISION_TICKS * STEP * 3.1))),
+    drive: backingOff ? -1 : Number(closingIn),
+    turn: Math.max(-1, Math.min(1, (delta + flank) / (DECISION_TICKS * STEP * 3.1))),
     fire: !!visible && Math.abs(delta) < Math.atan2(12, range),
   }
   const nearby = tracks.filter(t => distance(tank, t.start) < 315)
@@ -128,7 +134,7 @@ export type Battle = {
   result: { winner: number | null; timeout: boolean } | null
 }
 export function createBattle(): Battle {
-  return { world: createGame(starts), round: 1, scores: roster.map((_, id) => ({ id, wins: 0, kills: 0 })),
+  return { world: createGame(starts, BATTLE_HP), round: 1, scores: roster.map((_, id) => ({ id, wins: 0, kills: 0 })),
     inputs: roster.map(() => idle), result: null }
 }
 export function nextRound(b: Battle) {
@@ -138,7 +144,7 @@ export function nextRound(b: Battle) {
   b.world = createGame(starts.map((_, id) => {
     const p = starts[(id + b.round - 1) % starts.length]
     return { ...p, angle: p.angle + (b.round - 1) * 0.73 }
-  }))
+  }), BATTLE_HP)
   b.inputs = roster.map(() => idle)
   b.result = null
 }

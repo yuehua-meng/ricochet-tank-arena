@@ -78,6 +78,13 @@ export function drawArena(canvas: HTMLCanvasElement, game: Game) {
     ctx.fillStyle = battle ? '#383a34' : '#a2452d'
     ctx.fillText(name, labelX, labelY)
     drawTank(ctx, x, y, angle, 1, battle ? roster[tank.id].color : undefined)
+    if (game.maxHp > 1) {
+      const barY = y < 28 ? labelY + 2 : labelY - 12
+      ctx.fillStyle = '#44483e'
+      ctx.fillRect(labelX - 13, barY, 26, 3)
+      ctx.fillStyle = game.ticks - tank.lastHit < 12 ? '#ffffff' : tank.hp <= 2 ? '#ef8865' : '#a2d085'
+      for (let hp = 0; hp < tank.hp; hp++) ctx.fillRect(labelX - 12 + hp * 5, barY + 0.5, 4, 2)
+    }
   }
   for (const bullet of game.bullets) {
     ctx.fillStyle = '#302c26'
