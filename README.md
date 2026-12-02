@@ -4,6 +4,8 @@
 
 连续三局完整对战录像（MP4）　[第 1 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-01.mp4) · [第 2 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-02.mp4) · [第 3 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-03.mp4)
 
+按胜者观看　[Astra 6.2 · 第 4 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-04.mp4) · [Opus 5.5 · 第 17 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-17.mp4) · [Gemini · 第 8 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-08.mp4)
+
 **一发子弹撞墙折返，你会继续右转，还是沿墙直行？**
 
 第 2 回合进行到 9.45 秒，DouBao 的弹丸即将折返。Grok 比较了 8 种走位，放弃原定的右转，先直行避开来弹。下面这段黑金回放取自游戏实际对局：白色虚线是预测弹道，金色实线是坦克真正走过的路线。
