@@ -19,7 +19,7 @@
           <input type="range" id="audio-volume" min="0" max="100" value="60" aria-label="总音量">
           <output id="volume-value" for="audio-volume">60%</output>
         </div>
-        <nav class="modes" aria-label="游戏模式"><button id="battle-mode" aria-pressed="true">AI 混战</button><button id="training-mode" aria-pressed="false">单人训练</button><button id="replay-mode" aria-pressed="false" aria-controls="replay-panel">战术回放</button></nav>
+        <nav class="modes" aria-label="游戏模式"><button id="battle-mode" aria-pressed="true">AI 混战</button><button id="training-mode" aria-pressed="false">单人训练</button><button id="replay-mode" aria-pressed="false" aria-controls="replay-panel">战术回放</button><button id="trajectory-mode" aria-pressed="false" aria-controls="trajectory-panel">弹道计算</button></nav>
       </header>
       <section class="intro">
         <div><div class="topic"><b></b><span id="topic">六车自由混战</span></div><h1>TANK TROUBLE <em>2</em></h1></div>
@@ -101,6 +101,14 @@
             <p id="replay-caption" aria-live="polite"></p>
           </section>
         </div>
+      </section>
+      <section id="trajectory-panel" hidden aria-labelledby="trajectory-title">
+        <header class="replay-heading">
+          <div><p class="replay-source">六车混战　/　第 02 回合</p><h1 id="trajectory-title">弹道计算</h1></div>
+          <a id="trajectory-download" download="弹道计算.mp4">下载 MP4</a>
+        </header>
+        <video id="trajectory-video" controls playsinline preload="none" poster="./src/assets/trajectory-poster.jpg" aria-label="DouBao 的炮弹两次反弹后击爆 Grok 的弹道计算视频"></video>
+        <p>DouBao 的一发炮弹先后撞上两面横墙，最终击中 Grok。虚线表示按开火速度推算的路线，金色实线记录实战轨迹。</p>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

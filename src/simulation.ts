@@ -25,7 +25,7 @@ export const walls: Box[] = segments.map(([x, y, x2, y2]) => ({
 
 export type Tank = { x: number; y: number; angle: number }
 export type Bullet = { x: number; y: number; vx: number; vy: number; life: number; armed: boolean; owner: number }
-export type ArenaEvent = { kind: 'fire' | 'bounce' | 'hit'; x: number; bullet: Bullet }
+export type ArenaEvent = { kind: 'fire' | 'bounce' | 'hit'; x: number; y: number; bullet: Bullet }
 export type Impact = { x: number; y: number; life: number }
 export type Input = { drive: number; turn: number; fire: boolean }
 export type Fighter = Tank & { id: number; alive: boolean; cooldown: number; kills: number; shots: number }
@@ -96,7 +96,7 @@ export function advanceBullet(bullet: Bullet, dt: number, game?: Game, onBounce?
         if (hit < first) { first = hit; victim = tank }
       }
       if (victim) {
-        game.events.push({ kind: 'hit', x: victim.x, bullet })
+        game.events.push({ kind: 'hit', x: bullet.x + dx * fraction * first, y: bullet.y + dy * fraction * first, bullet })
         victim.alive = false
         if (victim.id !== bullet.owner) game.tanks[bullet.owner].kills++
         bullet.life = 0
@@ -107,7 +107,7 @@ export function advanceBullet(bullet: Bullet, dt: number, game?: Game, onBounce?
     bullet.y += dy * fraction
     if (time === Infinity) break
     onBounce?.(bullet.x, bullet.y)
-    game?.events.push({ kind: 'bounce', x: bullet.x, bullet })
+    game?.events.push({ kind: 'bounce', x: bullet.x, y: bullet.y, bullet })
     if (flipX) bullet.vx *= -1
     if (flipY) bullet.vy *= -1
     bullet.x += Math.sign(bullet.vx) * 0.00001
@@ -145,7 +145,7 @@ export function step(game: Game, inputs: Input[]) {
     const offset = Math.max(0, Math.min(1, wall.time - 0.0001)) * muzzle
     const bullet = { x: tank.x + c * offset, y: tank.y + s * offset, vx: c * speed, vy: s * speed, life: 7, armed: false, owner: tank.id }
     game.bullets.push(bullet)
-    game.events.push({ kind: 'fire', x: bullet.x, bullet })
+    game.events.push({ kind: 'fire', x: bullet.x, y: bullet.y, bullet })
     tank.cooldown = 0.3
     tank.shots++
     game.shots++

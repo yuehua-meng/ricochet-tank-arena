@@ -31,7 +31,10 @@ let training = createGame(), battle = createBattle()
 let watching = true, paused = false, started = false, queuedShot = false
 const audio = gameAudio()
 const replay = replayPlayer(audio)
-let reviewing = false
+let reviewing: false | 'replay' | 'trajectory' = false
+const movie = el<HTMLVideoElement>('trajectory-video')
+const movieUrl = new URL('./assets/trajectory.mp4', import.meta.url).href
+el<HTMLAnchorElement>('trajectory-download').href = movieUrl
 let breakTime = 0
 const history: { round: number; outcome: string }[] = []
 let lastRanking = ''
@@ -137,6 +140,9 @@ function switchMode(toBattle: boolean) {
   audio.stop()
   if (!reviewing || watching !== toBattle) paused = false
   reviewing = false
+  movie.pause()
+  el('trajectory-panel').hidden = true
+  el('trajectory-mode').setAttribute('aria-pressed', 'false')
   document.body.classList.remove('reviewing')
   el('replay-panel').hidden = true
   el('replay-mode').setAttribute('aria-pressed', 'false')
@@ -158,20 +164,29 @@ function switchMode(toBattle: boolean) {
 }
 el('battle-mode').onclick = () => { if (reviewing || !watching) switchMode(true) }
 el('training-mode').onclick = () => { if (reviewing || watching) switchMode(false) }
-el('replay-mode').onclick = () => {
-  if (reviewing) return
+function openReview(mode: 'replay' | 'trajectory') {
+  if (reviewing === mode) return
   audio.stop()
-  reviewing = true
+  movie.pause()
+  reviewing = mode
   audio.setReplayMix(true)
   clearInput()
   document.body.classList.add('reviewing')
-  document.title = '坦克大战 2 · 战术回放'
+  document.title = '坦克大战 2 · ' + (mode === 'replay' ? '战术回放' : '弹道计算')
   el('battle-mode').setAttribute('aria-pressed', 'false')
   el('training-mode').setAttribute('aria-pressed', 'false')
-  el('replay-mode').setAttribute('aria-pressed', 'true')
-  el('replay-panel').hidden = false
-  replay.open()
+  for (const name of ['replay', 'trajectory']) {
+    el(name + '-mode').setAttribute('aria-pressed', String(name === mode))
+    el(name + '-panel').hidden = name !== mode
+  }
+  if (mode === 'replay') replay.open()
+  else if (!movie.hasAttribute('src')) {
+    movie.preload = 'metadata'
+    movie.src = movieUrl
+  }
 }
+el('trajectory-mode').onclick = () => openReview('trajectory')
+el('replay-mode').onclick = () => openReview('replay')
 function suspend() { if (!reviewing && !watching && started && !paused && training.tanks[0].alive) togglePause(); else clearInput() }
 window.addEventListener('blur', suspend)
 document.addEventListener('visibilitychange', () => { if (document.hidden) { audio.stop(); suspend() } })
@@ -235,7 +250,7 @@ function frame(now: number) {
   const elapsed = previous ? Math.min((now - previous) / 1000, 0.1) : 0
   previous = now
   if (reviewing) {
-    replay.frame(elapsed)
+    if (reviewing === 'replay') replay.frame(elapsed)
     requestAnimationFrame(frame)
     return
   }
@@ -273,4 +288,5 @@ function frame(now: number) {
   requestAnimationFrame(frame)
 }
 switchMode(true)
+if (location.hash === '#trajectory') openReview('trajectory')
 requestAnimationFrame(frame)

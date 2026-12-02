@@ -2,7 +2,7 @@ import type { ArenaEvent } from './simulation'
 import { createMusicLoop } from './music'
 
 type Cue = ArenaEvent['kind'] | 'round'
-const duration = { fire: 0.14, bounce: 0.13, hit: 0.36, round: 0.49 }
+const duration = { fire: 0.14, bounce: 0.13, hit: 0.68, round: 0.49 }
 const tau = Math.PI * 2
 
 // Short, pre-rendered mono samples can be reused for simultaneous spatial voices.
@@ -24,10 +24,14 @@ export function synthesize(kind: Cue, rate: number) {
         sample = 0.28 * Math.sin(tau * 1280 * t) * Math.exp(-36 * t)
           + 0.16 * Math.sin(tau * 2137 * t) * Math.exp(-56 * t)
         break
-      case 'hit':
-        sample = (0.85 * lowNoise + 0.46 * Math.sin(tau * (48 * t + 1.8 * (1 - Math.exp(-27 * t))))) * Math.exp(-13 * t)
-          + 0.3 * noise * Math.exp(-44 * t)
+      case 'hit': {
+        const boom = Math.sin(tau * (45 * t + 2.8 * (1 - Math.exp(-28 * t))))
+        const debris = Math.max(0, t - 0.055)
+        sample = (0.59 * boom + 0.85 * lowNoise) * Math.exp(-7.4 * t)
+          + 0.4 * noise * Math.exp(-78 * t)
+          + 0.25 * (noise - lowNoise) * Math.sin(54 * debris) ** 6 * Math.exp(-8 * debris)
         break
+      }
       case 'round': {
         // Let the final impact land before the two-note cadence.
         const local = t - (t < 0.24 ? 0.095 : 0.24)
@@ -61,6 +65,7 @@ export function gameAudio() {
   const musicToggle = document.querySelector<HTMLButtonElement>('#music-toggle')!
   const volume = document.querySelector<HTMLInputElement>('#audio-volume')!
   const value = document.querySelector<HTMLOutputElement>('#volume-value')!
+  const movie = document.querySelector<HTMLVideoElement>('#trajectory-video')!
   let context: AudioContext | undefined, master: GainNode | undefined
   let loopBuffer: AudioBuffer | undefined, musicVoice: AudioBufferSourceNode | undefined
   let musicGain: GainNode | undefined, reviewing = false
@@ -78,6 +83,8 @@ export function gameAudio() {
     toggle.disabled = musicToggle.disabled = volume.disabled = !supported
     volume.value = String(settings.volume)
     value.value = settings.volume + '%'
+    movie.muted = !settings.enabled
+    movie.volume = settings.volume / 100
   }
   function save() {
     try { localStorage.setItem(settingsKey, JSON.stringify(settings)) } catch { /* Session-only settings. */ }

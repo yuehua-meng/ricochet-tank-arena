@@ -1,4 +1,10 @@
 .reviewing{background:#101210;color:#ece6d7}
+#trajectory-panel{max-width:1080px;margin:auto;--gold:#e7c37d}
+#trajectory-title{font-size:clamp(34px,4vw,54px);letter-spacing:0}
+#trajectory-video{display:block;width:100%;aspect-ratio:16/9;background:#171b1c;border:1px solid #504e41;border-radius:5px}
+#trajectory-download{color:#e7c37d;white-space:nowrap;font-size:14px}
+#trajectory-panel>p{color:#d0cdbe;font-size:14px;line-height:1.7}
+@media(max-width:740px){main .mast{height:auto;flex-wrap:wrap;gap:8px;padding:8px 0}.mast .modes{flex-wrap:wrap}.mast .sound-controls{margin-right:0}}
 .reviewing .intro,.reviewing .layout,.reviewing .touch{display:none}
 .reviewing .mast{border-color:#4b493d}
 .reviewing .emblem{background:#e4c684;color:#27251c}.reviewing .emblem:after{background:#27251c}
