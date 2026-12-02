@@ -65,7 +65,6 @@ export function gameAudio() {
   const musicToggle = document.querySelector<HTMLButtonElement>('#music-toggle')!
   const volume = document.querySelector<HTMLInputElement>('#audio-volume')!
   const value = document.querySelector<HTMLOutputElement>('#volume-value')!
-  const movie = document.querySelector<HTMLVideoElement>('#trajectory-video')!
   let context: AudioContext | undefined, master: GainNode | undefined
   let loopBuffer: AudioBuffer | undefined, musicVoice: AudioBufferSourceNode | undefined
   let musicGain: GainNode | undefined, reviewing = false
@@ -83,8 +82,6 @@ export function gameAudio() {
     toggle.disabled = musicToggle.disabled = volume.disabled = !supported
     volume.value = String(settings.volume)
     value.value = settings.volume + '%'
-    movie.muted = !settings.enabled
-    movie.volume = settings.volume / 100
   }
   function save() {
     try { localStorage.setItem(settingsKey, JSON.stringify(settings)) } catch { /* Session-only settings. */ }

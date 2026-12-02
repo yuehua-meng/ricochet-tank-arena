@@ -2,6 +2,8 @@
 
 **[▶ 在线试玩](https://yuehua-meng.github.io/ricochet-tank-arena/)**　打开即看六车混战，切换「单人训练」即可亲自驾驶。
 
+连续三局完整对战录像（MP4）　[第 1 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-01.mp4) · [第 2 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-02.mp4) · [第 3 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-03.mp4)
+
 **一发子弹撞墙折返，你会继续右转，还是沿墙直行？**
 
 第 2 回合进行到 9.45 秒，DouBao 的弹丸即将折返。Grok 比较了 8 种走位，放弃原定的右转，先直行避开来弹。下面这段黑金回放取自游戏实际对局：白色虚线是预测弹道，金色实线是坦克真正走过的路线。
@@ -28,7 +30,6 @@ npm run dev
 | **AI 混战** | 看六辆坦克在同一张迷宫里寻路、瞄准、躲弹。最后存活的坦克得 1 分，积分相同按击杀数排序。一场赛事共 100 回合。 |
 | **单人训练** | 用 **W / S** 前进、后退，**A / D** 左右转向，**空格**开火。方向键也能驾驶。试着对墙打一发再让开，自己的反弹弹也能击中自己。 |
 | **战术回放** | 点 **慢放实况**，以 0.25 倍速重看逃生过程。拖动时间轴可逐帧定位，点 **撞墙反弹** 可直接跳到片段的第 15 帧。 |
-| **六车轨迹** | [观看实时混战与轨迹录像](https://yuehua-meng.github.io/ricochet-tank-arena/#trajectory)。六辆车各用自己的颜色标出本回合走过的路线（实线）和未来一秒的走位（虚线）。与「AI 混战」共享当前对局，可在地图下方下载带击爆音效的 MP4。 |
 
 ![AI 混战实机截图：迷宫中的六辆彩色坦克，右侧为实时排行榜](docs/images/arena.png)
 
