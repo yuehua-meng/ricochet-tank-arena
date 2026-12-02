@@ -1,5 +1,6 @@
 import { HEIGHT, WIDTH, walls, type Game } from './simulation'
 import { roster } from './battle'
+import type { TankTracks } from './tank-tracks'
 
 function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string) {
   ctx.fillStyle = fill
@@ -41,7 +42,38 @@ export function drawTank(ctx: CanvasRenderingContext2D, x: number, y: number, an
   ctx.restore()
 }
 
-export function drawArena(canvas: HTMLCanvasElement, game: Game) {
+function drawTracks(ctx: CanvasRenderingContext2D, game: Game, tracks: TankTracks) {
+  ctx.save()
+  ctx.lineJoin = ctx.lineCap = 'round'
+  for (const tank of game.tanks) {
+    const path = tracks.history[tank.id]
+    ctx.strokeStyle = ctx.fillStyle = roster[tank.id].color
+    ctx.globalAlpha = tank.alive ? 1 : 0.65
+    ctx.lineWidth = 2.8
+    ctx.beginPath()
+    ctx.moveTo(path[0].x, path[0].y)
+    for (const p of path) ctx.lineTo(p.x, p.y)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(path[0].x, path[0].y, 2.6, 0, 2 * Math.PI)
+    ctx.fill()
+    if (!tank.alive) continue
+    ctx.setLineDash([4, 3])
+    ctx.lineWidth = 2.2
+    ctx.beginPath()
+    ctx.moveTo(tank.x, tank.y)
+    for (const sample of tracks.future) {
+      const next = sample[tank.id]
+      ctx.lineTo(next.x, next.y)
+      if (!next.alive) break
+    }
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+  ctx.restore()
+}
+
+export function drawArena(canvas: HTMLCanvasElement, game: Game, tracks?: TankTracks) {
   const bounds = canvas.getBoundingClientRect()
   const w = Math.max(1, Math.round(bounds.width * devicePixelRatio))
   const h = Math.max(1, Math.round(bounds.height * devicePixelRatio))
@@ -56,6 +88,7 @@ export function drawArena(canvas: HTMLCanvasElement, game: Game) {
   }
   ctx.fillStyle = '#2e302b'
   for (const wall of walls) ctx.fillRect(wall.left, wall.top, wall.right - wall.left, wall.bottom - wall.top)
+  if (tracks) drawTracks(ctx, game, tracks)
   ctx.textAlign = 'center'
   ctx.font = 'bold 10px Consolas, monospace'
   const battle = game.tanks.length > 1

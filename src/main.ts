@@ -3,6 +3,7 @@ import { drawArena, drawTank } from './render'
 import { advanceBattle, createBattle, MATCH_LENGTH, nextRound, roster, standings } from './battle'
 import { replayPlayer } from './replay-view'
 import { gameAudio } from './sound'
+import { createTankTracks } from './tank-tracks'
 
 const icons: Record<string, string> = {
   pause: '<path d="M8 5v14M16 5v14" stroke-width="3.5"/>',
@@ -28,10 +29,11 @@ const keys = new Set<string>()
 const pointers = new Map<number, string>()
 const controls = new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','Space'])
 let training = createGame(), battle = createBattle()
+let tracks = createTankTracks(battle)
 let watching = true, paused = false, started = false, queuedShot = false
 const audio = gameAudio()
 const replay = replayPlayer(audio)
-let reviewing: false | 'replay' | 'trajectory' = false
+let reviewing = false, analyzing = false
 const movie = el<HTMLVideoElement>('trajectory-video')
 const movieUrl = new URL('./assets/trajectory.mp4', import.meta.url).href
 el<HTMLAnchorElement>('trajectory-download').href = movieUrl
@@ -87,6 +89,7 @@ function restart() {
   audio.stop()
   if (watching) {
     battle = createBattle()
+    tracks = createTankTracks(battle)
     history.length = 0
     updateHistory()
     lastRanking = ''
@@ -118,6 +121,7 @@ el('overlay-action').onclick = () => {
 function startNextRound() {
   audio.stop()
   nextRound(battle)
+  tracks = createTankTracks(battle)
   breakTime = 0
   clearInput()
   displayState()
@@ -135,24 +139,27 @@ function updateHistory() {
   }))
   el('history').hidden = !watching || !history.length
 }
-function switchMode(toBattle: boolean) {
+function switchMode(toBattle: boolean, showTracks = false) {
   audio.setReplayMix(false)
   audio.stop()
-  if (!reviewing || watching !== toBattle) paused = false
+  if (watching !== toBattle) paused = false
   reviewing = false
+  analyzing = showTracks
   movie.pause()
-  el('trajectory-panel').hidden = true
-  el('trajectory-mode').setAttribute('aria-pressed', 'false')
+  el('trajectory-panel').hidden = !analyzing
+  el('trajectory-mode').setAttribute('aria-pressed', String(analyzing))
+  if (analyzing && !movie.hasAttribute('src')) movie.src = movieUrl
   document.body.classList.remove('reviewing')
   el('replay-panel').hidden = true
   el('replay-mode').setAttribute('aria-pressed', 'false')
   watching = toBattle
   clearInput()
   document.body.classList.toggle('watching', watching)
-  document.title = '坦克大战 2 · ' + (watching ? 'AI 混战' : '单人训练场')
-  el('battle-mode').setAttribute('aria-pressed', String(watching))
+  document.title = '坦克大战 2 · ' + (analyzing ? '六车轨迹' : watching ? 'AI 混战' : '单人训练场')
+  el('battle-mode').setAttribute('aria-pressed', String(watching && !analyzing))
   el('training-mode').setAttribute('aria-pressed', String(!watching))
-  el('topic').textContent = watching ? '六车自由混战' : '单人训练'
+  el('topic').textContent = analyzing ? '六车实时轨迹' : watching ? '六车自由混战' : '单人训练'
+  el('track-key').hidden = !watching
   el('restart-label').textContent = watching ? '重开赛事' : '重新开始'
   el('time-label').textContent = watching ? '回合用时' : '训练时间'
   board.setAttribute('aria-label', watching ? '六辆 AI 坦克的实时混战' : '坦克迷宫，用方向键移动，空格开火')
@@ -162,31 +169,28 @@ function switchMode(toBattle: boolean) {
   updateHistory()
   displayState()
 }
-el('battle-mode').onclick = () => { if (reviewing || !watching) switchMode(true) }
+el('battle-mode').onclick = () => { if (reviewing || analyzing || !watching) switchMode(true) }
 el('training-mode').onclick = () => { if (reviewing || watching) switchMode(false) }
-function openReview(mode: 'replay' | 'trajectory') {
-  if (reviewing === mode) return
+function openReplay() {
+  if (reviewing) return
   audio.stop()
   movie.pause()
-  reviewing = mode
+  reviewing = true
+  analyzing = false
   audio.setReplayMix(true)
   clearInput()
   document.body.classList.add('reviewing')
-  document.title = '坦克大战 2 · ' + (mode === 'replay' ? '战术回放' : '弹道计算')
+  document.title = '坦克大战 2 · 战术回放'
   el('battle-mode').setAttribute('aria-pressed', 'false')
   el('training-mode').setAttribute('aria-pressed', 'false')
-  for (const name of ['replay', 'trajectory']) {
-    el(name + '-mode').setAttribute('aria-pressed', String(name === mode))
-    el(name + '-panel').hidden = name !== mode
-  }
-  if (mode === 'replay') replay.open()
-  else if (!movie.hasAttribute('src')) {
-    movie.preload = 'metadata'
-    movie.src = movieUrl
-  }
+  el('trajectory-mode').setAttribute('aria-pressed', 'false')
+  el('trajectory-panel').hidden = true
+  el('replay-mode').setAttribute('aria-pressed', 'true')
+  el('replay-panel').hidden = false
+  replay.open()
 }
-el('trajectory-mode').onclick = () => openReview('trajectory')
-el('replay-mode').onclick = () => openReview('replay')
+el('trajectory-mode').onclick = () => { if (!analyzing) switchMode(true, true) }
+el('replay-mode').onclick = openReplay
 function suspend() { if (!reviewing && !watching && started && !paused && training.tanks[0].alive) togglePause(); else clearInput() }
 window.addEventListener('blur', suspend)
 document.addEventListener('visibilitychange', () => { if (document.hidden) { audio.stop(); suspend() } })
@@ -250,7 +254,11 @@ function frame(now: number) {
   const elapsed = previous ? Math.min((now - previous) / 1000, 0.1) : 0
   previous = now
   if (reviewing) {
-    if (reviewing === 'replay') replay.frame(elapsed)
+    replay.frame(elapsed)
+    requestAnimationFrame(frame)
+    return
+  }
+  if (analyzing && !movie.paused) {
     requestAnimationFrame(frame)
     return
   }
@@ -262,7 +270,10 @@ function frame(now: number) {
     const drive = Number(held('ArrowUp', 'KeyW')) - Number(held('ArrowDown', 'KeyS'))
     const turn = Number(held('ArrowRight', 'KeyD')) - Number(held('ArrowLeft', 'KeyA'))
     while (accumulator >= STEP) {
-      if (watching) advanceBattle(battle)
+      if (watching) {
+        advanceBattle(battle)
+        tracks.record()
+      }
       else step(training, [{ drive, turn, fire: held('Space') || queuedShot }])
       const world = watching ? battle.world : training
       for (const event of world.events) audio.play(event.kind, 2 * event.x / WIDTH - 1)
@@ -282,11 +293,10 @@ function frame(now: number) {
       }
     }
   }
-  drawArena(board, watching ? battle.world : training)
+  drawArena(board, watching ? battle.world : training, watching ? tracks : undefined)
   if (watching) ranking()
   hud()
   requestAnimationFrame(frame)
 }
-switchMode(true)
-if (location.hash === '#trajectory') openReview('trajectory')
+switchMode(true, location.hash === '#trajectory')
 requestAnimationFrame(frame)
