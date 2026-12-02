@@ -4,7 +4,7 @@
 
 连续三局完整对战录像（MP4）　[第 1 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-01.mp4) · [第 2 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-02.mp4) · [第 3 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/round-03.mp4)
 
-五格装甲混战 · 完整原速录像　[Astra 6.2 · 第 21 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/astra-arena.mp4) · [Opus 5.5 · 第 52 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/opus-arena.mp4) · [Gemini · 第 2 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/gemini-arena.mp4)
+五格装甲混战 · 完整原速录像　[Astra 6.2 · 第 21 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/astra-arena.mp4) · [Claude Fable 5.2 · 第 52 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/fable-arena.mp4) · [Gemini · 第 2 局](https://yuehua-meng.github.io/ricochet-tank-arena/videos/gemini-arena.mp4)
 
 **一发子弹撞墙折返，你会继续右转，还是沿墙直行？**
 

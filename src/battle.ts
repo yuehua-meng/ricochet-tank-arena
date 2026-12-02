@@ -1,7 +1,7 @@
 import { advanceBullet, createGame, hitWall, moveTank, step, STEP, type Fighter, type Game, type Input, type Tank } from './simulation.ts'
 
 export const roster = [
-  { name: 'Opus 5.5', short: 'Opus', color: '#c46642' },
+  { name: 'Claude Fable 5.2', short: 'Fable', color: '#c46642' },
   { name: 'GPT 6.2 Astra', short: 'Astra', color: '#a4adb2' },
   { name: 'Gemini v4 Hyd', short: 'Gemini', color: '#9674b7' },
   { name: 'DeepSeek 4.1f', short: 'DeepSeek', color: '#547dc0' },
